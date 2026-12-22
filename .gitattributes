@@ -1,0 +1,4 @@
+*.png binary
+*.base64 text eol=lf
+assets/vendor/leaflet/leaflet.js -text
+assets/vendor/leaflet/leaflet.css -text

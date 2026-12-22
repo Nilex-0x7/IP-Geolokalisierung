@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+      - name: Node.js bereitstellen
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Leaflet-Grafiken aus Base64 wiederherstellen
+        run: python3 tools/restore_vendor_images.py
+      - name: Build auf Aktualität prüfen
+        run: python3 tools/build.py --check
+      - name: JavaScript-Syntax prüfen
+        run: node --check assets/js/app.js
+      - name: Node-Tests ausführen
+        run: node --test tests/*.test.mjs
+      - name: Statische HTML-Tests ausführen
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
