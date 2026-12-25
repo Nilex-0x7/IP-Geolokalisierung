@@ -973,14 +973,35 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
 }
 
 .loader {
+  position: relative;
+  margin: 14px auto 4px;
   width: 34px;
   height: 34px;
-  margin: 14px auto 4px;
-  border: 3px solid var(--primary-soft);
+  border-radius: 50%;
+}
+
+.loader::before,
+.loader::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 3px solid transparent;
+}
+
+.loader::before {
+  inset: 0;
   border-top-color: var(--primary);
   border-right-color: var(--primary);
-  border-radius: 50%;
-  animation: spin 750ms linear infinite;
+  border-bottom-color: var(--primary);
+  animation: spin 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.loader::after {
+  inset: 6px;
+  border-top-color: rgba(22, 163, 106, 0.30);
+  border-left-color: rgba(22, 163, 106, 0.30);
+  border-bottom-color: rgba(22, 163, 106, 0.30);
+  animation: spin-reverse 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 .status-message { margin: 12px 0 0; padding: 9px 11px; border-radius: var(--radius-md); font-size: 0.78rem; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
 .status-message.success { border: 1px solid rgba(31, 157, 87, 0.20); background: rgba(31, 157, 87, 0.07); color: var(--success); }
@@ -1057,7 +1078,15 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
 .update-modal-box button { width: 100%; }
 .noscript-warning { max-width: 640px; margin: 0 auto 12px; padding: 12px; border: 1px solid #e6aeb4; border-radius: var(--radius-md); background: var(--danger-soft); color: #842029; }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes spin-reverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
 @keyframes resultFadeIn { from { opacity: 0; transform: translateY(8px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes panelFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -1081,7 +1110,7 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-  .loader { animation: none; }
+  .loader::before, .loader::after { animation: none; }
   .result-panel.result-visible, .info-content, .panel.side-panel-section:not([hidden]) { animation: none; }
 }
 </style>

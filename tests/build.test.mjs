@@ -64,6 +64,43 @@ test("Abfragen und Zurücksetzen entsprechen den KRYPTGEN-Schaltflächen", () =>
   assert.match(html, /\.button-danger:active:not\(:disabled\) \{\s*transform: none;\s*background: rgba\(230, 0, 0, 0\.12\);\s*\}/);
 });
 
+test("Der Ladekreis entspricht dem doppelten KRYPTGEN-Ring", () => {
+  const loaderStyle = html.match(/\.loader \{([^}]+)\}/);
+  assert.ok(loaderStyle, "Stil des Ladekreises fehlt");
+  assert.match(loaderStyle[1], /position: relative;/);
+  assert.match(loaderStyle[1], /width: 34px;/);
+  assert.match(loaderStyle[1], /height: 34px;/);
+  assert.match(loaderStyle[1], /margin: 14px auto 4px;/);
+  assert.doesNotMatch(loaderStyle[1], /(?:border|animation):/);
+
+  const sharedRingStyle = html.match(/\.loader::before,\s*\.loader::after \{([^}]+)\}/);
+  assert.ok(sharedRingStyle, "Gemeinsamer Ring-Stil fehlt");
+  assert.match(sharedRingStyle[1], /content: "";/);
+  assert.match(sharedRingStyle[1], /position: absolute;/);
+  assert.match(sharedRingStyle[1], /border: 3px solid transparent;/);
+
+  const outerRingStyle = html.match(/\n\.loader::before \{([^}]+)\}/);
+  assert.ok(outerRingStyle, "Äußerer Ring fehlt");
+  assert.match(outerRingStyle[1], /inset: 0;/);
+  assert.match(outerRingStyle[1], /border-top-color: var\(--primary\);/);
+  assert.match(outerRingStyle[1], /border-right-color: var\(--primary\);/);
+  assert.match(outerRingStyle[1], /border-bottom-color: var\(--primary\);/);
+  assert.match(outerRingStyle[1], /animation: spin 0\.9s cubic-bezier\(0\.4, 0, 0\.2, 1\) infinite;/);
+
+  const innerRingStyle = html.match(/\n\n\.loader::after \{([^}]+)\}/);
+  assert.ok(innerRingStyle, "Innerer Ring fehlt");
+  assert.match(innerRingStyle[1], /inset: 6px;/);
+  assert.match(innerRingStyle[1], /border-top-color: rgba\(22, 163, 106, 0\.30\);/);
+  assert.match(innerRingStyle[1], /border-left-color: rgba\(22, 163, 106, 0\.30\);/);
+  assert.match(innerRingStyle[1], /border-bottom-color: rgba\(22, 163, 106, 0\.30\);/);
+  assert.match(innerRingStyle[1], /animation: spin-reverse 1\.3s cubic-bezier\(0\.4, 0, 0\.2, 1\) infinite;/);
+
+  assert.match(html, /@keyframes spin \{\s*0% \{ transform: rotate\(0deg\); \}\s*100% \{ transform: rotate\(360deg\); \}\s*\}/);
+  assert.match(html, /@keyframes spin-reverse \{\s*0% \{ transform: rotate\(360deg\); \}\s*100% \{ transform: rotate\(0deg\); \}\s*\}/);
+  assert.match(html, /\.loader::before, \.loader::after \{ animation: none; \}/);
+  assert.match(html, /<div id="loader" class="loader" role="status" aria-label="Lädt" hidden><\/div>/);
+});
+
 test("Karte und Ergebnisgruppen verwenden die gewünschte Reihenfolge", () => {
   const mapPosition = html.indexOf('<section class="panel result-panel" id="mapPanel"');
   const resultPosition = html.indexOf('<section class="panel result-panel" id="resultPanel"');
