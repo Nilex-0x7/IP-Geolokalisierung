@@ -1,8 +1,8 @@
-# IP-Geolokalisierung
+# IPLens
 
 Version 1.2.0, eine eigenständig ausführbare HTML-Anwendung zur Abfrage von IPv4- und IPv6-Geodaten. Die Oberfläche ist auf Deutsch und Englisch verfügbar.
 
-Repository: https://github.com/Nilex-0x7/IP-Geolokalisierung
+Repository: https://github.com/Nilex-0x7/IPLens
 
 ## Funktionen
 
@@ -17,11 +17,11 @@ Repository: https://github.com/Nilex-0x7/IP-Geolokalisierung
 
 ## Direkt verwenden
 
-1. Die Datei `index.html` herunterladen.
+1. Die Datei `IPLens.html` herunterladen.
 2. Sie in einem aktuellen Browser öffnen.
 3. Eine IPv4- oder IPv6-Adresse eingeben und die Abfrage starten.
 
-`index.html` enthält die Anwendungslogik, Styles, Leaflet und die benötigten Grafiken. Es werden keine eigenen Serverdateien oder ein Build-Schritt zur Ausführung benötigt. Die Anwendung ist nicht offlinefähig, weil Geodaten, optionale Zusatzdaten und Kartenkacheln von externen Diensten geladen werden.
+`IPLens.html` enthält die Anwendungslogik, Styles, Leaflet und die benötigten Grafiken. Es werden keine eigenen Serverdateien oder ein Build-Schritt zur Ausführung benötigt. Die Anwendung ist nicht offlinefähig, weil Geodaten, optionale Zusatzdaten und Kartenkacheln von externen Diensten geladen werden.
 
 ## Datenschutz und externe Dienste
 
@@ -45,7 +45,7 @@ Voraussetzungen:
 - Node.js 20 oder neuer
 - Keine zusätzlichen Python- oder Node-Pakete
 
-Die lesbaren Quelldateien liegen unter `assets/`. Die Datei `index.html` wird daraus erzeugt und sollte nicht direkt bearbeitet werden.
+Die lesbaren Quelldateien liegen unter `assets/`. Die Datei `IPLens.html` wird daraus erzeugt und sollte nicht direkt bearbeitet werden.
 
 Die fünf Originalgrafiken von Leaflet liegen im Repository als Base64-Textdateien mit der Endung `.png.base64` vor. Das ermöglicht eine verlustfreie textbasierte GitHub-Übertragung. Der Build decodiert sie bei Bedarf automatisch und prüft ihre SHA-256-Werte. Er funktioniert dadurch direkt nach dem Klonen ohne Netzwerkzugriff.
 
@@ -63,7 +63,7 @@ Build ausführen:
 python3 tools/build.py
 ```
 
-Prüfen, ob `index.html` reproduzierbar und aktuell ist:
+Prüfen, ob `IPLens.html` reproduzierbar und aktuell ist:
 
 ```sh
 python3 tools/build.py --check
@@ -81,7 +81,7 @@ Die Tests decken unter anderem IP-Erkennung, Sanitizing, Export, Timeouts, Reque
 
 ## Projektstruktur
 
-- `index.html`: erzeugte, direkt ausführbare Anwendung
+- `IPLens.html`: erzeugte, direkt ausführbare Anwendung
 - `assets/html/index.template.html`: HTML-Template
 - `assets/css/app.css`: Anwendungsdesign
 - `assets/js/config.js`: zentrale Konfiguration
@@ -95,7 +95,7 @@ Die Tests decken unter anderem IP-Erkennung, Sanitizing, Export, Timeouts, Reque
 
 ## Leaflet
 
-Leaflet 1.9.4 ist die letzte stabile 1.x-Version und wird für die bestehende 1.x-Integrationsweise verwendet. JavaScript und CSS liegen lesbar unter `assets/vendor/leaflet/`, die Originalgrafiken zusätzlich als Base64-Textdateien. Beim Build werden sie in `index.html` eingebettet, die Grafiken als Data-URIs.
+Leaflet 1.9.4 ist die letzte stabile 1.x-Version und wird für die bestehende 1.x-Integrationsweise verwendet. JavaScript und CSS liegen lesbar unter `assets/vendor/leaflet/`, die Originalgrafiken zusätzlich als Base64-Textdateien. Beim Build werden sie in `IPLens.html` eingebettet, die Grafiken als Data-URIs.
 
 Die SHA-256-Werte von JavaScript und CSS stimmen mit den offiziellen SRI-Hashes überein. Der Build prüft alle hinterlegten Vendor-Hashes vor jeder Erzeugung.
 

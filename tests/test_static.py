@@ -46,7 +46,7 @@ class StaticHtmlTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.parser = DocumentParser()
-        cls.parser.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+        cls.parser.feed((ROOT / "IPLens.html").read_text(encoding="utf-8"))
 
     def test_ids_are_unique(self):
         self.assertEqual(len(self.parser.ids), len(set(self.parser.ids)))

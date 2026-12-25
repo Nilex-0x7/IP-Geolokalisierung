@@ -4,7 +4,7 @@
 
 ### Neu
 
-- Eigenständige `index.html` mit eingebettetem Leaflet 1.9.4, CSS, JavaScript und Grafiken
+- Eigenständige `IPLens.html` mit eingebettetem Leaflet 1.9.4, CSS, JavaScript und Grafiken
 - Lesbare Quell- und Vendor-Dateien unter `assets/`
 - Reproduzierbarer Build mit Prüfung der Vendor-SHA-256-Werte
 - Base64-gesicherte Leaflet-Grafiken und Restore-Skript für verlustfreie textbasierte Übertragung

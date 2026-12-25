@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the standalone IP-Geolokalisierung HTML file."""
+"""Build the standalone IPLens HTML file."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ APP_PATH = ROOT / "assets/js/app.js"
 APP_CSS_PATH = ROOT / "assets/css/app.css"
 FAVICON_PATH = ROOT / "assets/img/favicon.svg"
 LEAFLET_LICENSE_PATH = ROOT / "licenses/Leaflet-LICENSE.txt"
-DEFAULT_OUTPUT = ROOT / "index.html"
+DEFAULT_OUTPUT = ROOT / "IPLens.html"
 
 
 def read_bytes(relative_path: str) -> bytes:
@@ -127,7 +127,7 @@ def build_html() -> tuple[str, dict]:
     app_js = read_text("assets/js/app.js")
     favicon = data_uri(FAVICON_PATH, "image/svg+xml")
 
-    assets_js = "window.IPGeolocationAssets = Object.freeze(" + json.dumps(
+    assets_js = "window.IPLensAssets = Object.freeze(" + json.dumps(
         {
             "markerIcon": vendor_data_uri("assets/vendor/leaflet/images/marker-icon.png", "image/png"),
             "markerIconRetina": vendor_data_uri("assets/vendor/leaflet/images/marker-icon-2x.png", "image/png"),
@@ -202,7 +202,7 @@ def build_html() -> tuple[str, dict]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Nur prüfen, ohne index.html zu schreiben")
+    parser.add_argument("--check", action="store_true", help="Nur prüfen, ohne IPLens.html zu schreiben")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Ausgabedatei")
     args = parser.parse_args()
 

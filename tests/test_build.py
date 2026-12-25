@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("ip_geolocation_build", ROOT / "tools/build.py")
+SPEC = importlib.util.spec_from_file_location("iplens_build", ROOT / "tools/build.py")
 build = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(build)
 

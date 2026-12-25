@@ -6,12 +6,14 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const html = readFileSync(path.join(ROOT, "index.html"), "utf8");
+const html = readFileSync(path.join(ROOT, "IPLens.html"), "utf8");
 
 test("Die HTML-Datei ist eigenständig und enthält keine veraltete Referenz", () => {
   assert.match(html, /v1\.2\.0/);
   assert.match(html, /Leaflet 1\.9\.4/);
-  assert.match(html, /window\.IPGeolocationAssets/);
+  assert.match(html, /<title>IPLens v1\.2\.0<\/title>/);
+  assert.match(html, /<h1 id="mainTitle">IPLens<\/h1>/);
+  assert.match(html, /window\.IPLensAssets/);
   assert.match(html, /BSD 2-Clause License/);
   assert.match(html, /Copyright \(c\) 2010-2023, Volodymyr Agafonkin/);
   assert.doesNotMatch(html, /<script[^>]+src\s*=/i);

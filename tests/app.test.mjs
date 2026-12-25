@@ -27,7 +27,7 @@ function loadApp(overrides = {}) {
   const context = vm.createContext({ window, console });
   vm.runInContext(configCode, context, { filename: "config.js" });
   vm.runInContext(appCode, context, { filename: "app.js" });
-  return { app: window.IPGeolocationApp, window };
+  return { app: window.IPLensApp, window };
 }
 
 test("IPv4-Adressen werden streng erkannt", () => {
@@ -71,6 +71,18 @@ test("Koordinaten und HTML-Ausgaben werden geprüft", () => {
   assert.equal(app.isValidCoordinates(NaN, 13.405), false);
   assert.equal(app.sanitize("<img src=x onerror=alert(1)>"), "&lt;img src=x onerror=alert(1)&gt;");
   assert.equal(app.sanitize("\"'&"), "&quot;&#039;&amp;");
+});
+
+test("IPLens Storage nutzt neue Keys und liest alte Keys als Fallback", () => {
+  const values = new Map([["ip_geolocation_language", "de"]]);
+  const localStorage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value))
+  };
+  const { app } = loadApp({ localStorage });
+  assert.equal(app.storageGet("iplens_language"), "de");
+  values.set("iplens_language", "en");
+  assert.equal(app.storageGet("iplens_language"), "en");
 });
 
 test("DMS und Lokalzeit berücksichtigen die Sprache", () => {

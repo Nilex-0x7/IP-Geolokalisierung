@@ -1,8 +1,8 @@
 (function (global) {
   "use strict";
 
-  const config = global.IPGeolocationConfig;
-  if (!config) throw new Error("IPGeolocationConfig is missing.");
+  const config = global.IPLensConfig;
+  if (!config) throw new Error("IPLensConfig is missing.");
 
   const APP_VERSION = config.appVersion;
   const UPDATE_NOTICE_ID = config.updateNoticeId;
@@ -18,7 +18,7 @@
 
   const translations = {
     de: {
-      mainTitle: "IP-Geolokalisierung",
+      mainTitle: "IPLens",
       heroSubtitle: "IP-Lokalisierung über IPv4/IPv6 mit Netzwerk-Kontext.",
       menuLabel: "Menü",
       navLanguage: "Sprache",
@@ -136,7 +136,7 @@
       localTimeLabel: "Lokalzeit",
       addressNotAvailable: "nicht verfügbar",
       sourceLabel: "Quelle",
-      filePrefix: "ip-geolocator",
+      filePrefix: "iplens",
       popupIsp: "ISP",
       north: "Nord",
       south: "Süd",
@@ -144,7 +144,7 @@
       west: "West"
     },
     en: {
-      mainTitle: "IP Geolocation",
+      mainTitle: "IPLens",
       heroSubtitle: "IP geolocation via IPv4/IPv6 with network context.",
       menuLabel: "Menu",
       navLanguage: "Language",
@@ -262,7 +262,7 @@
       localTimeLabel: "Local time",
       addressNotAvailable: "not available",
       sourceLabel: "Source",
-      filePrefix: "ip-geolocator",
+      filePrefix: "iplens",
       popupIsp: "ISP",
       north: "North",
       south: "South",
@@ -288,15 +288,21 @@
   }
 
   function storageGet(key) {
-    try {
-      const value = global.localStorage?.getItem(key);
-      if (value !== null && value !== undefined) return value;
-    } catch (_) {}
-    try {
-      return global.sessionStorage?.getItem(key) ?? null;
-    } catch (_) {
-      return null;
+    const keys = [key];
+    if (key.startsWith("iplens_")) {
+      keys.push(config.legacyStoragePrefix + key.slice("iplens_".length));
     }
+    for (const candidate of keys) {
+      try {
+        const value = global.localStorage?.getItem(candidate);
+        if (value !== null && value !== undefined) return value;
+      } catch (_) {}
+      try {
+        const value = global.sessionStorage?.getItem(candidate);
+        if (value !== null && value !== undefined) return value;
+      } catch (_) {}
+    }
+    return null;
   }
 
   function storageSet(key, value) {
@@ -840,7 +846,7 @@
           referrerPolicy: "strict-origin-when-cross-origin",
           attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">OpenStreetMap</a> contributors"
         }).addTo(map);
-        const assets = global.IPGeolocationAssets || {};
+        const assets = global.IPLensAssets || {};
         const icon = global.L.icon({
           iconUrl: assets.markerIcon,
           iconRetinaUrl: assets.markerIconRetina,
@@ -1398,7 +1404,7 @@
     showUpdateNotice(false);
   }
 
-  global.IPGeolocationApp = Object.freeze({
+  global.IPLensApp = Object.freeze({
     detectIPVersion,
     normalizeCountryCode,
     normalizeASN,
@@ -1409,6 +1415,7 @@
     toDMS,
     formatLocalTime,
     buildExportText,
+    storageGet,
     readResponseText,
     fetchJson,
     fetchFromApis,

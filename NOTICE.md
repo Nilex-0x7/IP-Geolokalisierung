@@ -7,7 +7,7 @@ Diese Anwendung enthält Leaflet 1.9.4 als JavaScript, CSS und Grafiken. Leaflet
 Copyright (c) 2010-2023, Volodymyr Agafonkin  
 Copyright (c) 2010-2011, CloudMade
 
-Der vollständige Lizenztext befindet sich in `licenses/Leaflet-LICENSE.txt` und ist auch in der erzeugten `index.html` als Kommentar enthalten.
+Der vollständige Lizenztext befindet sich in `licenses/Leaflet-LICENSE.txt` und ist auch in der erzeugten `IPLens.html` als Kommentar enthalten.
 
 Projekt: https://leafletjs.com/  
 Quellcode: https://github.com/Leaflet/Leaflet/tree/v1.9.4
