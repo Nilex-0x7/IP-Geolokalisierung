@@ -37,8 +37,8 @@
       resetSettingsButton: "Einstellungen zurücksetzen",
       aboutTitle: "Über dieses Tool",
       aboutText: "Clientseitiges Werkzeug für IP-, Standort-, ASN- und Routinginformationen. Der eigene Code steht unter der MIT-Lizenz.",
-      aboutVersion: "Version: {version}",
-      aboutLeaflet: "Leaflet {version}, BSD-2-Clause, vollständig in dieser HTML-Datei eingebettet.",
+      aboutVersion: "Quelloffen",
+      aboutLeaflet: "BSD-2-Clause, vollständig in dieser HTML-Datei eingebettet.",
       aboutLicense: "MIT-Lizenz",
       lookupTitle: "Abfrage",
       lookupIntro: "Gib eine öffentliche IPv4- oder IPv6-Adresse ein, um Standort-, ASN- und Routingdaten abzurufen.",
@@ -56,9 +56,7 @@
       privacyText2: "Je nach Einstellungen werden Koordinaten an Nominatim, Netzwerkdaten an RIPEstat, Kartenkacheln an OpenStreetMap und Länderflaggen an flagcdn.com übertragen. Leaflet 1.9.4 ist vollständig in dieser HTML-Datei eingebettet. Externe Anbieter erhalten technisch bedingt Verbindungsdaten wie die öffentliche IP-Adresse deines Geräts.",
       privacyText3: "Der TXT-Export wird lokal im Browser erzeugt. Eine Abfrage des eigenen Gerätestandorts findet nicht statt.",
       privacyText4: "Persistent gespeichert werden nur Sprache, Einstellungen und der Status des Update-Hinweises in localStorage, mit sessionStorage als Fallback. Eingegebene IP-Adressen und Ergebnisse werden nicht persistent gespeichert.",
-      copyrightText: "© 2026 Gregor Zdrowok",
-      footerLicense: "MIT-Lizenz",
-      footerRepository: "GitHub",
+      copyrightText: "© 2027 Nilex-0x7",
       updateBadge: "Update-Hinweis",
       updateButton: "Verstanden",
       updateItems: [
@@ -165,8 +163,8 @@
       resetSettingsButton: "Reset settings",
       aboutTitle: "About this tool",
       aboutText: "Client-side tool for IP, location, ASN, and routing information. The original code is released under the MIT license.",
-      aboutVersion: "Version: {version}",
-      aboutLeaflet: "Leaflet {version}, BSD-2-Clause, fully embedded in this HTML file.",
+      aboutVersion: "Source-available",
+      aboutLeaflet: "BSD-2-Clause, fully embedded in this HTML file.",
       aboutLicense: "MIT license",
       lookupTitle: "Lookup",
       lookupIntro: "Enter a public IPv4 or IPv6 address to retrieve location, ASN, and routing data.",
@@ -184,9 +182,7 @@
       privacyText2: "Depending on your settings, coordinates are sent to Nominatim, network data to RIPEstat, map tiles to OpenStreetMap, and country flags to flagcdn.com. Leaflet 1.9.4 is fully embedded in this HTML file. External providers technically receive connection data such as your device's public IP address.",
       privacyText3: "The TXT export is generated locally in the browser. This application does not request your device location.",
       privacyText4: "Only your language, settings, and the update notice status are stored persistently in localStorage, with sessionStorage as a fallback. Entered IP addresses and results are not stored persistently.",
-      copyrightText: "© 2026 Gregor Zdrowok",
-      footerLicense: "MIT license",
-      footerRepository: "GitHub",
+      copyrightText: "© 2027 Nilex-0x7",
       updateBadge: "Update notice",
       updateButton: "Got it",
       updateItems: [
@@ -1144,11 +1140,7 @@
   }
 
   function updateMainTitle() {
-    const title = document.getElementById("mainTitle");
-    const version = document.createElement("span");
-    version.className = "version";
-    version.textContent = APP_VERSION;
-    title.replaceChildren(document.createTextNode(`${getT().mainTitle} `), version);
+    setText("mainTitle", getT().mainTitle);
   }
 
   function updateStaticText() {
@@ -1176,8 +1168,8 @@
     setText("resetSettingsButton", t.resetSettingsButton);
     setText("aboutTitle", t.aboutTitle);
     setText("aboutText", t.aboutText);
-    setText("aboutVersion", t.aboutVersion.replace("{version}", APP_VERSION));
-    setText("aboutLeaflet", t.aboutLeaflet.replace("{version}", config.leafletVersion));
+    document.getElementById("aboutVersion").innerHTML = '<span class="version">' + APP_VERSION + "</span> · " + t.aboutVersion;
+    document.getElementById("aboutLeaflet").innerHTML = '<span class="version">Leaflet ' + config.leafletVersion + "</span> · " + t.aboutLeaflet;
     setText("aboutLicenseLink", t.aboutLicense);
     setText("lookupTitle", t.lookupTitle);
     setText("lookupIntro", t.lookupIntro);
@@ -1196,8 +1188,6 @@
     setText("privacyText3", t.privacyText3);
     setText("privacyText4", t.privacyText4);
     setText("copyrightText", t.copyrightText);
-    setText("footerLicense", t.footerLicense);
-    setText("footerRepository", t.footerRepository);
     document.querySelectorAll(".lang-pick").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.lang === currentLang));
     });
