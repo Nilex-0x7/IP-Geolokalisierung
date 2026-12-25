@@ -88,13 +88,14 @@
       resultLabelPostal: "Postleitzahl",
       resultLabelTimezone: "Zeitzone",
       resultLabelConnectionType: "Verbindungstyp",
+      connectionTypeNotProvided: "nicht von der API bereitgestellt",
       resultLabelLatitude: "Breitengrad",
       resultLabelLongitude: "Längengrad",
       resultLabelProvider: "Provider / ISP",
       resultLabelAsn: "Autonomes System / ASN",
       resultLabelHostname: "Hostname",
       resultLabelNetworkInfo: "Netzwerk-Info",
-      resultLabelPrefixes: "Prefixe (max. 5)",
+      resultLabelPrefixes: "Vom AS angekündigte Prefixe (max. 5)",
       resultLabelRis: "RIS Prefix Stats",
       resultLabelAbuse: "Abuse-Kontakt",
       resultLabelRir: "RIR / Regional Internet Registry",
@@ -212,13 +213,14 @@
       resultLabelPostal: "Postal code",
       resultLabelTimezone: "Time zone",
       resultLabelConnectionType: "Connection type",
+      connectionTypeNotProvided: "not provided by the API",
       resultLabelLatitude: "Latitude",
       resultLabelLongitude: "Longitude",
       resultLabelProvider: "Provider / ISP",
       resultLabelAsn: "Autonomous System / ASN",
       resultLabelHostname: "Hostname",
       resultLabelNetworkInfo: "Network info",
-      resultLabelPrefixes: "Prefixes (max. 5)",
+      resultLabelPrefixes: "Prefixes announced by the AS (max. 5)",
       resultLabelRis: "RIS prefix stats",
       resultLabelAbuse: "Abuse contact",
       resultLabelRir: "RIR / Regional Internet Registry",
@@ -374,6 +376,11 @@
     return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
   }
 
+  function parseCoordinate(value) {
+    if (value === null || value === undefined || (typeof value === "string" && !value.trim())) return NaN;
+    return Number(value);
+  }
+
   function detectIPVersion(ip) {
     const t = getT();
     const ipv4Segment = "(25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})";
@@ -482,28 +489,38 @@
     const providers = [
       async () => {
         const data = await fetchJson(`https://api.ipapi.is/?q=${encodeURIComponent(ip)}`, { signal });
+        const location = data.location && typeof data.location === "object" ? data.location : data;
+        const company = data.company && typeof data.company === "object" ? data.company : {};
+        const asnData = data.asn && typeof data.asn === "object" ? data.asn : {};
+        const companyName = typeof data.company === "string" ? data.company.trim() : company.name || "";
+        const asnText = typeof data.asn === "string" ? data.asn.trim() : "";
+        const asnMatch = asnText.match(/\bAS(\d{1,10})\b/i);
+        const normalizedAsn = normalizeASN(asnData.asn ?? asnMatch?.[1] ?? "");
+        const asnOrg = asnData.org || (asnMatch
+          ? asnText.slice((asnMatch.index || 0) + asnMatch[0].length).trim()
+          : "") || companyName;
         return {
           source: "ipapi.is",
           ip: data.ip || ip,
-          latitude: data.location?.latitude ?? null,
-          longitude: data.location?.longitude ?? null,
-          countryname: data.location?.country || t.unknown,
-          countrycode: data.location?.country_code || data.location?.country_code2 || "",
-          region: data.location?.state || data.location?.region || t.unknown,
-          city: data.location?.city || t.unknown,
-          postal: data.location?.zip || t.unknown,
-          timezone: data.location?.timezone || "UTC",
-          org: data.company?.name || data.asn?.org || t.unknown,
+          latitude: location.latitude ?? location.lat ?? null,
+          longitude: location.longitude ?? location.lon ?? location.lng ?? null,
+          countryname: location.country || t.unknown,
+          countrycode: location.country_code || location.country_code2 || "",
+          region: location.state || location.region || t.unknown,
+          city: location.city || t.unknown,
+          postal: location.zip || location.postal || t.unknown,
+          timezone: location.timezone || "UTC",
+          org: companyName || asnOrg || t.unknown,
           hostname: data.hostname || t.unknown,
-          asn: data.asn?.asn ? `AS${data.asn.asn}` : "",
-          asnOrg: data.asn?.org || "",
-          connectionType: data.company?.type || data.asn?.type || t.unknown,
+          asn: normalizedAsn ? `AS${normalizedAsn}` : "",
+          asnOrg,
+          connectionType: company.type || asnData.type || t.connectionTypeNotProvided,
           isMobile: normalizeOptionalBoolean(data.is_mobile),
           isBogon: normalizeOptionalBoolean(data.is_bogon),
           isVpn: normalizeOptionalBoolean(data.is_vpn),
           isProxy: normalizeOptionalBoolean(data.is_proxy),
           isTor: normalizeOptionalBoolean(data.is_tor),
-          rir: data.rir || data.asn?.rir || t.unknown
+          rir: data.rir || asnData.rir || location.rir || t.unknown
         };
       },
       async () => {
@@ -524,7 +541,7 @@
           hostname: data.hostname || t.unknown,
           asn: data.asn || "",
           asnOrg: "",
-          connectionType: t.unknown,
+          connectionType: t.connectionTypeNotProvided,
           isMobile: null,
           isBogon: null,
           isVpn: null,
@@ -538,8 +555,8 @@
     for (const provider of providers) {
       try {
         const result = await provider();
-        const lat = Number(result.latitude);
-        const lon = Number(result.longitude);
+        const lat = parseCoordinate(result.latitude);
+        const lon = parseCoordinate(result.longitude);
         if (isValidCoordinates(lat, lon)) {
           result.latitude = lat;
           result.longitude = lon;
@@ -577,10 +594,10 @@
     const json = await fetchJson(`https://stat.ripe.net/data/ris-prefixes/data.json?resource=${cleanASN}`, { signal });
     const data = json.data || {};
     return {
-      originatedV4: data.stats?.originating?.v4,
-      originatedV6: data.stats?.originating?.v6,
-      transitedV4: data.stats?.transiting?.v4,
-      transitedV6: data.stats?.transiting?.v6
+      originatedV4: data.counts?.v4?.originating ?? data.stats?.originating?.v4,
+      originatedV6: data.counts?.v6?.originating ?? data.stats?.originating?.v6,
+      transitedV4: data.counts?.v4?.transiting ?? data.stats?.transiting?.v4,
+      transitedV6: data.counts?.v6?.transiting ?? data.stats?.transiting?.v6
     };
   }
 
@@ -624,8 +641,8 @@
   async function performLookup(input, version, signal) {
     const data = await fetchFromApis(input, signal);
     if (signal?.aborted) throw makeAbortError();
-    const lat = Number(data.latitude);
-    const lon = Number(data.longitude);
+    const lat = parseCoordinate(data.latitude);
+    const lon = parseCoordinate(data.longitude);
     if (!isValidCoordinates(lat, lon)) throw new Error(getT().invalidCoords);
 
     const asnNumber = normalizeASN(data.asn);
@@ -819,6 +836,78 @@
     destroyMap();
   }
 
+  function createMapTileLayer() {
+    const IdentifiedTileLayer = global.L.TileLayer.extend({
+      initialize: function (url, options) {
+        global.L.TileLayer.prototype.initialize.call(this, url, options);
+        this.on("tileunload tileabort", event => {
+          event.tile?._iplensAbort?.();
+          event.tile?._iplensRelease?.();
+        });
+      },
+
+      createTile: function (coords, done) {
+        const tile = global.document.createElement("img");
+        const controller = new global.AbortController();
+        let objectUrl = "";
+        let completed = false;
+
+        const releaseObjectUrl = () => {
+          if (!objectUrl) return;
+          global.URL.revokeObjectURL(objectUrl);
+          objectUrl = "";
+        };
+        const fail = error => {
+          if (completed) return;
+          completed = true;
+          releaseObjectUrl();
+          this._tileOnError(done, tile, error);
+        };
+
+        tile.alt = "";
+        tile.onload = () => {
+          if (completed) return;
+          completed = true;
+          releaseObjectUrl();
+          this._tileOnLoad(done, tile);
+        };
+        tile.onerror = event => fail(event);
+        tile._iplensAbort = () => controller.abort();
+        tile._iplensRelease = releaseObjectUrl;
+
+        global.fetch(this.getTileUrl(coords), {
+          method: "GET",
+          mode: "cors",
+          credentials: "omit",
+          cache: "default",
+          referrerPolicy: this.options.referrerPolicy,
+          headers: {
+            "X-Requested-With": `IPLens/${APP_VERSION.replace(/^v/, "")}`
+          },
+          signal: controller.signal
+        }).then(response => {
+          if (!response.ok) throw new Error(`Kachel-Anfrage fehlgeschlagen: HTTP ${response.status}`);
+          return response.blob();
+        }).then(blob => {
+          if (controller.signal.aborted || completed) return;
+          objectUrl = global.URL.createObjectURL(blob);
+          tile.src = objectUrl;
+        }).catch(error => {
+          if (error?.name === "AbortError") return;
+          fail(error);
+        });
+
+        return tile;
+      }
+    });
+
+    return new IdentifiedTileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      referrerPolicy: "strict-origin-when-cross-origin",
+      attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">OpenStreetMap</a> contributors"
+    });
+  }
+
   function renderMap(model, popupHtml) {
     const mapPanel = document.getElementById("mapPanel");
     const mapBox = document.getElementById("map");
@@ -837,11 +926,7 @@
       mapBox.style.display = "block";
       if (!map) {
         map = global.L.map("map", { scrollWheelZoom: false }).setView([model.lat, model.lon], 10);
-        global.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          referrerPolicy: "strict-origin-when-cross-origin",
-          attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">OpenStreetMap</a> contributors"
-        }).addTo(map);
+        createMapTileLayer().addTo(map);
         const assets = global.IPLensAssets || {};
         const icon = global.L.icon({
           iconUrl: assets.markerIcon,
@@ -974,7 +1059,7 @@
       postal: data.postal || t.unknown,
       timezone: data.timezone || t.unknown,
       localTime,
-      connectionType: data.connectionType || t.unknown,
+      connectionType: data.connectionType || t.connectionTypeNotProvided,
       latDMS,
       lonDMS,
       org: data.org || t.unknown,
@@ -1023,7 +1108,7 @@
         <section class="result-group">
           <h3 class="result-group-title">${sanitize(t.groupNetwork)}</h3>
           <div class="result-list">
-            <div class="result-item"><span class="result-label">${sanitize(t.resultLabelConnectionType)}</span><span class="result-value">${sanitize(data.connectionType || t.unknown)}</span></div>
+            <div class="result-item"><span class="result-label">${sanitize(t.resultLabelConnectionType)}</span><span class="result-value">${sanitize(data.connectionType || t.connectionTypeNotProvided)}</span></div>
             <div class="result-item"><span class="result-label">${sanitize(t.resultLabelProvider)}</span><span class="result-value">${sanitize(data.org || t.unknown)}</span></div>
             <div class="result-item"><span class="result-label">${sanitize(t.resultLabelAsn)}</span><span class="result-value">${asnDisplay}</span></div>
             <div class="result-item"><span class="result-label">${sanitize(t.resultLabelHostname)}</span><span class="result-value">${sanitize(data.hostname || t.unknown)}</span></div>
@@ -1398,6 +1483,7 @@
     normalizeOptionalBoolean,
     normalizeEmail,
     isValidCoordinates,
+    parseCoordinate,
     sanitize,
     toDMS,
     formatLocalTime,
@@ -1406,7 +1492,9 @@
     readResponseText,
     fetchJson,
     fetchFromApis,
-    performLookup
+    performLookup,
+    fetchRISPrefixesStats,
+    createMapTileLayer
   });
 
   if (global.document) global.document.addEventListener("DOMContentLoaded", init);

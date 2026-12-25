@@ -82,6 +82,29 @@ test("Karte und Ergebnisgruppen verwenden die gewünschte Reihenfolge", () => {
   assert.deepEqual(groups, ["groupSecurity", "groupLocation", "groupNetwork", "groupRouting", "groupSource"]);
 });
 
+test("Die Prefix-Liste wird eindeutig als AS-weite Angabe beschriftet", () => {
+  assert.match(html, /Vom AS angekündigte Prefixe \(max\. 5\)/);
+  assert.match(html, /Prefixes announced by the AS \(max\. 5\)/);
+});
+
+test("Ein fehlender Verbindungstyp wird als fehlende API-Angabe bezeichnet", () => {
+  assert.match(html, /connectionTypeNotProvided: "nicht von der API bereitgestellt"/);
+  assert.match(html, /connectionTypeNotProvided: "not provided by the API"/);
+});
+
+test("Kartenkacheln verwenden die OSM-App-Kennung für lokale Dateien", () => {
+  assert.ok(html.includes('"X-Requested-With": `IPLens/${APP_VERSION.replace(/^v/, "")}`'));
+  assert.match(html, /global\.URL\.createObjectURL\(blob\)/);
+  assert.match(html, /global\.URL\.revokeObjectURL\(objectUrl\)/);
+  assert.match(html, /cache: "default"/);
+
+  const csp = html.match(/Content-Security-Policy" content="([^"]+)"/)?.[1] || "";
+  const connectSrc = csp.match(/connect-src ([^;]+)/)?.[1] || "";
+  const imgSrc = csp.match(/img-src ([^;]+)/)?.[1] || "";
+  assert.ok(connectSrc.includes("https://tile.openstreetmap.org"), "Tile-fetch fehlt in connect-src");
+  assert.ok(!imgSrc.includes("https://tile.openstreetmap.org"), "Tile-Host ist nicht mehr in img-src nötig");
+});
+
 test("Alle Inline-Skripte sind durch die CSP-Hashes abgedeckt", () => {
   const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), match => match[1]);
   assert.equal(scripts.length, 4);
