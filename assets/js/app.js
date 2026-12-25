@@ -51,7 +51,7 @@
       mapAriaLabel: "Karte des ermittelten Standorts",
       exportTitle: "Export",
       privacyTitle: "Wichtige Hinweise",
-      privacyText1: "Die Verarbeitung und Darstellung erfolgen clientseitig in deinem Browser. Die eingegebene IP-Adresse wird direkt an ipapi.is und bei Bedarf an ipapi.co übertragen. Das Tool besitzt keinen eigenen Backend-Server und speichert keine Abfragedaten auf einem Server.",
+      privacyText1: "Die Verarbeitung und Darstellung erfolgen clientseitig in deinem Browser. Die eingegebene IP-Adresse wird direkt an ipapi.is und bei Bedarf an ipapi.co übertragen. Fehlen Postleitzahl oder Statusangaben, werden zusätzlich ipwho.is beziehungsweise IPQuery abgefragt. Das Tool besitzt keinen eigenen Backend-Server und speichert keine Abfragedaten auf einem Server.",
       privacyText2: "Je nach Einstellungen werden Koordinaten an Nominatim, Netzwerkdaten an RIPEstat, Kartenkacheln an OpenStreetMap und Länderflaggen an flagcdn.com übertragen. Leaflet 1.9.4 ist vollständig in dieser HTML-Datei eingebettet. Externe Anbieter erhalten technisch bedingt Verbindungsdaten wie die öffentliche IP-Adresse deines Geräts.",
       privacyText3: "Der TXT-Export wird lokal im Browser erzeugt. Eine Abfrage des eigenen Gerätestandorts findet nicht statt.",
       privacyText4: "Persistent gespeichert werden nur Sprache, Einstellungen und der Status des Update-Hinweises in localStorage, mit sessionStorage als Fallback. Eingegebene IP-Adressen und Ergebnisse werden nicht persistent gespeichert.",
@@ -176,7 +176,7 @@
       mapAriaLabel: "Map of the detected location",
       exportTitle: "Export",
       privacyTitle: "Important information",
-      privacyText1: "Processing and display take place client-side in your browser. The IP address you enter is sent directly to ipapi.is and, if needed, to ipapi.co. This tool has no backend server of its own and does not store lookup data on a server.",
+      privacyText1: "Processing and display take place client-side in your browser. The IP address you enter is sent directly to ipapi.is and, if needed, to ipapi.co. If the postal code or status flags are missing, ipwho.is and IPQuery are queried as additional fallbacks. This tool has no backend server of its own and does not store lookup data on a server.",
       privacyText2: "Depending on your settings, coordinates are sent to Nominatim, network data to RIPEstat, map tiles to OpenStreetMap, and country flags to flagcdn.com. Leaflet 1.9.4 is fully embedded in this HTML file. External providers technically receive connection data such as your device's public IP address.",
       privacyText3: "The TXT export is generated locally in the browser. This application does not request your device location.",
       privacyText4: "Only your language, settings, and the update notice status are stored persistently in localStorage, with sessionStorage as a fallback. Entered IP addresses and results are not stored persistently.",
@@ -484,6 +484,68 @@
     }
   }
 
+  async function enrichMissingData(result, ip, signal) {
+    const isMissing = value => value === null || value === undefined;
+    const needsPostal = !String(result.postal ?? "").trim();
+    const riskFields = [
+      ["isMobile", "is_mobile"],
+      ["isVpn", "is_vpn"],
+      ["isProxy", "is_proxy"],
+      ["isTor", "is_tor"]
+    ];
+    const needsRisk = riskFields.some(([field]) => isMissing(result[field]));
+    if (!needsPostal && !needsRisk) return result;
+
+    let postalSourceUsed = false;
+    let riskSourceUsed = false;
+    const requests = [];
+
+    if (needsPostal) {
+      requests.push((async () => {
+        try {
+          const data = await fetchJson(`https://ipwho.is/${encodeURIComponent(ip)}?fields=ip,success,postal`, { signal });
+          if (data.success === false) throw new Error(data.message || "ipwho.is error");
+          const postal = String(data.postal ?? "").trim();
+          if (postal) {
+            result.postal = postal;
+            postalSourceUsed = true;
+          }
+        } catch (error) {
+          if (signal?.aborted || error?.name === "AbortError") throw makeAbortError();
+          global.console?.warn("Postal fallback failed", error);
+        }
+      })());
+    }
+
+    if (needsRisk) {
+      requests.push((async () => {
+        try {
+          const data = await fetchJson(`https://api.ipquery.io/${encodeURIComponent(ip)}`, { signal });
+          if (data.error) throw new Error(String(data.error));
+          if (!data.risk || typeof data.risk !== "object") throw new Error("IPQuery risk data missing");
+          for (const [field, apiField] of riskFields) {
+            const value = normalizeOptionalBoolean(data.risk[apiField]);
+            if (isMissing(result[field]) && value !== null) {
+              result[field] = value;
+              riskSourceUsed = true;
+            }
+          }
+        } catch (error) {
+          if (signal?.aborted || error?.name === "AbortError") throw makeAbortError();
+          global.console?.warn("Risk fallback failed", error);
+        }
+      })());
+    }
+
+    await Promise.all(requests);
+    const usedSources = [
+      postalSourceUsed ? "ipwho.is" : "",
+      riskSourceUsed ? "ipquery.io" : ""
+    ].filter(Boolean);
+    if (usedSources.length) result.source = [result.source, ...usedSources].filter(Boolean).join(" + ");
+    return result;
+  }
+
   async function fetchFromApis(ip, signal) {
     const t = getT();
     const providers = [
@@ -508,7 +570,7 @@
           countrycode: location.country_code || location.country_code2 || "",
           region: location.state || location.region || t.unknown,
           city: location.city || t.unknown,
-          postal: location.zip || location.postal || t.unknown,
+          postal: location.zip || location.postal || "",
           timezone: location.timezone || "UTC",
           org: companyName || asnOrg || t.unknown,
           hostname: data.hostname || t.unknown,
@@ -535,7 +597,7 @@
           countrycode: data.country_code || "",
           region: data.region || t.unknown,
           city: data.city || t.unknown,
-          postal: data.postal || t.unknown,
+          postal: data.postal || "",
           timezone: data.timezone || "UTC",
           org: data.org || t.unknown,
           hostname: data.hostname || t.unknown,
@@ -562,7 +624,7 @@
           result.longitude = lon;
           const returnedIp = String(result.ip || ip).trim();
           result.ip = detectIPVersion(returnedIp) ? returnedIp : ip;
-          return result;
+          return enrichMissingData(result, ip, signal);
         }
       } catch (error) {
         if (signal?.aborted || error?.name === "AbortError") throw makeAbortError();
@@ -1492,6 +1554,7 @@
     readResponseText,
     fetchJson,
     fetchFromApis,
+    formatDetectionStatus,
     performLookup,
     fetchRISPrefixesStats,
     createMapTileLayer

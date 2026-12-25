@@ -92,6 +92,16 @@ test("Ein fehlender Verbindungstyp wird als fehlende API-Angabe bezeichnet", () 
   assert.match(html, /connectionTypeNotProvided: "not provided by the API"/);
 });
 
+test("PLZ- und Status-Fallbacks sind in CSP und Datenschutz deklariert", () => {
+  assert.ok(html.includes('https://ipwho.is/${encodeURIComponent(ip)}?fields=ip,success,postal'));
+  assert.ok(html.includes('https://api.ipquery.io/${encodeURIComponent(ip)}'));
+  assert.match(html, /ipwho\.is beziehungsweise IPQuery/);
+  assert.match(html, /ipwho\.is and IPQuery/);
+  const csp = html.match(/Content-Security-Policy" content="([^"]+)"/)?.[1] || "";
+  assert.ok(csp.includes("https://ipwho.is"));
+  assert.ok(csp.includes("https://api.ipquery.io"));
+});
+
 test("Kartenkacheln verwenden die OSM-App-Kennung für lokale Dateien", () => {
   assert.ok(html.includes('"X-Requested-With": `IPLens/${APP_VERSION.replace(/^v/, "")}`'));
   assert.match(html, /global\.URL\.createObjectURL\(blob\)/);
@@ -125,6 +135,8 @@ test("Externe Dienste und eingebettete Grafiken sind korrekt deklariert", () => 
   for (const host of [
     "https://api.ipapi.is",
     "https://ipapi.co",
+    "https://ipwho.is",
+    "https://api.ipquery.io",
     "https://stat.ripe.net",
     "https://nominatim.openstreetmap.org",
     "https://flagcdn.com",

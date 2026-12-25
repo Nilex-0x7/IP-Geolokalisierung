@@ -7,6 +7,7 @@ Repository: https://github.com/Nilex-0x7/IPLens
 ## Funktionen
 
 - IPv4- und IPv6-Abfrage über ipapi.is mit Fallback auf ipapi.co
+- Fehlende Postleitzahlen über ipwho.is und fehlende VPN-, Proxy-, Tor- und Mobilfunk-Flags über IPQuery
 - Optionale RIPEstat-Details, Reverse Geocoding über Nominatim und Länderflaggen
 - Interaktive OpenStreetMap-Karte mit lokal eingebettetem Leaflet 1.9.4
 - Persistente Sprach- und Datenschutzeinstellungen ohne erneute Abfrage beim Sprachwechsel
@@ -28,6 +29,7 @@ Repository: https://github.com/Nilex-0x7/IPLens
 Je nach Abfrage und Einstellungen werden Verbindungen zu folgenden Diensten aufgebaut:
 
 - `api.ipapi.is` und bei einem Fehler `ipapi.co` für Geodaten
+- `ipwho.is` für fehlende Postleitzahlen und `api.ipquery.io` für fehlende VPN-, Proxy-, Tor- und Mobilfunk-Flags
 - `stat.ripe.net` für optionale ASN- und Netzwerkinformationen
 - `nominatim.openstreetmap.org` für optionale Reverse-Geocoding-Anfragen
 - `tile.openstreetmap.org` für Kartenkacheln

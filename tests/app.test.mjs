@@ -63,6 +63,15 @@ test("Normalisierungsfunktionen begrenzen und prüfen Eingaben", () => {
   assert.equal(app.normalizeEmail("<script>@example.net"), "");
 });
 
+test("Status unterscheidet erkannt, nicht erkannt und nicht verfügbar", () => {
+  const { app } = loadApp();
+  const t = { detected: "erkannt", notDetected: "nicht erkannt", unavailable: "nicht verfügbar" };
+  assert.equal(app.formatDetectionStatus(true, t), "erkannt");
+  assert.equal(app.formatDetectionStatus(false, t), "nicht erkannt");
+  assert.equal(app.formatDetectionStatus(null, t), "nicht verfügbar");
+  assert.equal(app.formatDetectionStatus(undefined, t), "nicht verfügbar");
+});
+
 test("Koordinaten und HTML-Ausgaben werden geprüft", () => {
   const { app } = loadApp();
   assert.equal(app.isValidCoordinates(52.52, 13.405), true);
@@ -211,19 +220,29 @@ test("API-Fallback wechselt bei einem Serverfehler von ipapi.is zu ipapi.co", as
           asn: "AS13335"
         });
       }
+      if (url.startsWith("https://api.ipquery.io/")) {
+        return jsonResponse({
+          ip: "9.9.9.10",
+          risk: { is_mobile: false, is_vpn: false, is_proxy: false, is_tor: false }
+        });
+      }
       throw new Error(`Unerwartete URL: ${url}`);
     }
   });
 
   const data = await app.fetchFromApis("9.9.9.10", new AbortController().signal);
-  assert.equal(data.source, "ipapi.co");
+  assert.equal(data.source, "ipapi.co + ipquery.io");
   assert.equal(data.countryname, "United States");
-  assert.equal(calls.length, 2);
+  assert.equal(data.isVpn, false);
+  assert.equal(data.isMobile, false);
+  assert.equal(calls.length, 3);
 });
 
-test("Das aktuelle flache ipapi.is-Format wird vollständig gelesen", async () => {
+test("Das flache ipapi.is-Format wird mit PLZ- und Status-Fallbacks vollständig gelesen", async () => {
+  const calls = [];
   const { app } = loadApp({
     fetch: async url => {
+      calls.push(url);
       if (url.startsWith("https://api.ipapi.is/")) {
         return jsonResponse({
           ip: "169.150.201.58",
@@ -239,17 +258,27 @@ test("Das aktuelle flache ipapi.is-Format wird vollständig gelesen", async () =
           timezone: "Europe/Berlin"
         });
       }
+      if (url.startsWith("https://ipwho.is/")) {
+        return jsonResponse({ ip: "169.150.201.58", success: true, postal: "60256" });
+      }
+      if (url.startsWith("https://api.ipquery.io/")) {
+        return jsonResponse({
+          ip: "169.150.201.58",
+          risk: { is_mobile: false, is_vpn: false, is_proxy: false, is_tor: false, is_datacenter: true }
+        });
+      }
       throw new Error(`Unerwartete URL: ${url}`);
     }
   });
 
   const data = await app.fetchFromApis("169.150.201.58", new AbortController().signal);
-  assert.equal(data.source, "ipapi.is");
+  assert.equal(data.source, "ipapi.is + ipwho.is + ipquery.io");
   assert.equal(data.latitude, 50.11552);
   assert.equal(data.longitude, 8.68417);
   assert.equal(data.countryname, "Germany");
   assert.equal(data.region, "Hesse");
   assert.equal(data.city, "Frankfurt am Main");
+  assert.equal(data.postal, "60256");
   assert.equal(data.timezone, "Europe/Berlin");
   assert.equal(data.connectionType, "nicht von der API bereitgestellt");
   assert.equal(data.org, "DataCamp Limited");
@@ -257,7 +286,11 @@ test("Das aktuelle flache ipapi.is-Format wird vollständig gelesen", async () =
   assert.equal(data.asnOrg, "Datacamp Limited");
   assert.equal(data.hostname, "unn-169-150-201-58.datapacket.com");
   assert.equal(data.isBogon, false);
-  assert.equal(data.isVpn, null);
+  assert.equal(data.isVpn, false);
+  assert.equal(data.isProxy, false);
+  assert.equal(data.isTor, false);
+  assert.equal(data.isMobile, false);
+  assert.equal(calls.length, 3);
 });
 
 test("Fehlende Koordinaten lösen einen Provider-Fallback statt 0,0 aus", async () => {
@@ -283,9 +316,16 @@ test("Fehlende Koordinaten lösen einen Provider-Fallback statt 0,0 aus", async 
           country_name: "Germany",
           region: "Hesse",
           city: "Frankfurt am Main",
+          postal: "60256",
           timezone: "Europe/Berlin",
           org: "DataCamp Limited",
           asn: "AS212238"
+        });
+      }
+      if (url.startsWith("https://api.ipquery.io/")) {
+        return jsonResponse({
+          ip: "169.150.201.58",
+          risk: { is_mobile: false, is_vpn: false, is_proxy: false, is_tor: false }
         });
       }
       throw new Error(`Unerwartete URL: ${url}`);
@@ -293,11 +333,72 @@ test("Fehlende Koordinaten lösen einen Provider-Fallback statt 0,0 aus", async 
   });
 
   const data = await app.fetchFromApis("169.150.201.58", new AbortController().signal);
-  assert.equal(data.source, "ipapi.co");
+  assert.equal(data.source, "ipapi.co + ipquery.io");
   assert.equal(data.connectionType, "nicht von der API bereitgestellt");
   assert.equal(data.latitude, 50.11552);
   assert.equal(data.longitude, 8.68417);
-  assert.equal(calls.length, 2);
+  assert.equal(data.isVpn, false);
+  assert.equal(calls.length, 3);
+});
+
+test("Fehlende Zusatzdaten bleiben bei Fallback-Fehlern unbekannt", async () => {
+  const { app } = loadApp({
+    console: { warn() {} },
+    fetch: async url => {
+      if (url.startsWith("https://api.ipapi.is/")) {
+        return jsonResponse({
+          ip: "169.150.201.58",
+          is_bogon: false,
+          country: "Germany",
+          city: "Frankfurt am Main",
+          lat: 50.11552,
+          lon: 8.68417
+        });
+      }
+      throw new Error("Fallback offline");
+    }
+  });
+
+  const data = await app.fetchFromApis("169.150.201.58", new AbortController().signal);
+  assert.equal(data.source, "ipapi.is");
+  assert.equal(data.postal, "");
+  assert.equal(data.isBogon, false);
+  assert.equal(data.isVpn, null);
+  assert.equal(data.isProxy, null);
+  assert.equal(data.isTor, null);
+  assert.equal(data.isMobile, null);
+});
+
+test("Vollständige Primärdaten lösen keine Zusatzabfragen aus", async () => {
+  const calls = [];
+  const { app } = loadApp({
+    fetch: async url => {
+      calls.push(url);
+      if (url.startsWith("https://api.ipapi.is/")) {
+        return jsonResponse({
+          ip: "9.9.9.10",
+          location: {
+            latitude: 37.386,
+            longitude: -122.0838,
+            country: "United States",
+            zip: "94035"
+          },
+          is_mobile: false,
+          is_bogon: false,
+          is_vpn: true,
+          is_proxy: false,
+          is_tor: false
+        });
+      }
+      throw new Error(`Unerwartete URL: ${url}`);
+    }
+  });
+
+  const data = await app.fetchFromApis("9.9.9.10", new AbortController().signal);
+  assert.equal(data.source, "ipapi.is");
+  assert.equal(data.postal, "94035");
+  assert.equal(data.isVpn, true);
+  assert.equal(calls.length, 1);
 });
 
 test("performLookup verbindet Provider-, RIPEstat- und Nominatim-Daten", async () => {
