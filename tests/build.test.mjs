@@ -14,6 +14,12 @@ test("Die HTML-Datei ist eigenständig und enthält keine veraltete Referenz", (
   assert.match(html, /<title>IPLens v1\.2\.0<\/title>/);
   assert.match(html, /<h1 id="mainTitle">IPLens<\/h1>/);
   assert.match(html, /window\.IPLensAssets/);
+  assert.match(html, /class="button-primary button-compact" id="showUpdateButton"/);
+  const compactButtonStyle = html.match(/\.side-actions \.button-compact \{([^}]+)\}/);
+  assert.ok(compactButtonStyle, "Stil der kompakten Update-Schaltfläche fehlt");
+  assert.match(compactButtonStyle[1], /background: var\(--primary-soft\);/);
+  assert.match(compactButtonStyle[1], /color: var\(--primary-hover\);/);
+  assert.doesNotMatch(html, /resetSettingsButton|statusSettingsReset/);
   assert.match(html, /BSD 2-Clause License/);
   assert.match(html, /Copyright \(c\) 2010-2023, Volodymyr Agafonkin/);
   assert.doesNotMatch(html, /<script[^>]+src\s*=/i);
@@ -21,6 +27,41 @@ test("Die HTML-Datei ist eigenständig und enthält keine veraltete Referenz", (
   assert.doesNotMatch(html, /secunis\.de/i);
   assert.doesNotMatch(html, /\/leaflet\/leaflet/i);
   assert.doesNotMatch(html, /—/);
+});
+
+test("Abfragen und Zurücksetzen entsprechen den KRYPTGEN-Schaltflächen", () => {
+  const lookupStyle = html.match(/#lookupButton \{([^}]+)\}/);
+  assert.ok(lookupStyle, "Stil der Abfragen-Schaltfläche fehlt");
+  assert.match(lookupStyle[1], /border-color: var\(--primary\);/);
+  assert.match(lookupStyle[1], /background: #fff;/);
+  assert.match(lookupStyle[1], /color: var\(--primary\);/);
+  assert.match(lookupStyle[1], /box-shadow: none;/);
+
+  const lookupDisabledStyle = html.match(/#lookupButton:disabled \{([^}]+)\}/);
+  assert.ok(lookupDisabledStyle, "Deaktivierter Stil der Abfragen-Schaltfläche fehlt");
+  assert.match(lookupDisabledStyle[1], /border-color: rgba\(22, 163, 106, 0\.35\);/);
+  assert.match(lookupDisabledStyle[1], /background: #fff;/);
+  assert.match(lookupDisabledStyle[1], /color: rgba\(22, 163, 106, 0\.45\);/);
+  assert.match(lookupDisabledStyle[1], /opacity: 0\.43;/);
+
+  const dangerStyle = html.match(/\.button-danger \{([^}]+)\}/);
+  assert.ok(dangerStyle, "Stil der Zurücksetzen-Schaltfläche fehlt");
+  assert.match(dangerStyle[1], /border-color: var\(--danger\);/);
+  assert.match(dangerStyle[1], /background: #fff;/);
+  assert.match(dangerStyle[1], /color: var\(--danger\);/);
+  assert.match(dangerStyle[1], /box-shadow: none;/);
+
+  const dangerDisabledStyle = html.match(/\.button-danger:disabled \{([^}]+)\}/);
+  assert.ok(dangerDisabledStyle, "Deaktivierter Stil der Zurücksetzen-Schaltfläche fehlt");
+  assert.match(dangerDisabledStyle[1], /border-color: rgba\(230, 0, 0, 0\.30\);/);
+  assert.match(dangerDisabledStyle[1], /background: #fff;/);
+  assert.match(dangerDisabledStyle[1], /color: rgba\(230, 0, 0, 0\.45\);/);
+  assert.match(dangerDisabledStyle[1], /opacity: 0\.43;/);
+
+  assert.match(html, /#lookupButton:hover:not\(:disabled\) \{\s*transform: none;\s*border-color: var\(--primary\);\s*background: rgba\(22, 163, 106, 0\.08\);\s*box-shadow: none;\s*\}/);
+  assert.match(html, /\.button-danger:hover:not\(:disabled\) \{\s*transform: none;\s*background: rgba\(230, 0, 0, 0\.07\);\s*box-shadow: none;\s*\}/);
+  assert.match(html, /#lookupButton:active:not\(:disabled\) \{\s*transform: none;\s*background: rgba\(22, 163, 106, 0\.14\);\s*\}/);
+  assert.match(html, /\.button-danger:active:not\(:disabled\) \{\s*transform: none;\s*background: rgba\(230, 0, 0, 0\.12\);\s*\}/);
 });
 
 test("Alle Inline-Skripte sind durch die CSP-Hashes abgedeckt", () => {

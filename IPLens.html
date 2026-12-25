@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#16A36A">
   <meta name="description" content="IPLens für IPv4 und IPv6 mit Standort-, ASN-, Routing- und Sicherheitsinformationen.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' 'sha256-3lpCJHi1F9wPG9wWBo8GM2vAeXrXsA2SQ2S2o/Py+m8=' 'sha256-Thq+Q5UcbyW1r2YWobLbKal+vBEA5CkVLyyvfr18IEc=' 'sha256-c7wWLCpBKakxhGwNdbK/RNG9MMx8ve83c2xuClvo+tg='; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.ipapi.is https://ipapi.co https://stat.ripe.net https://nominatim.openstreetmap.org; img-src 'self' data: blob: https://flagcdn.com https://tile.openstreetmap.org; font-src 'self' data:; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' 'sha256-3lpCJHi1F9wPG9wWBo8GM2vAeXrXsA2SQ2S2o/Py+m8=' 'sha256-Thq+Q5UcbyW1r2YWobLbKal+vBEA5CkVLyyvfr18IEc=' 'sha256-mIA81tFgwCZiLZTcYSV/kH/cZ/RiJ9LdTjS0+4wSAxM='; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.ipapi.is https://ipapi.co https://stat.ripe.net https://nominatim.openstreetmap.org; img-src 'self' data: blob: https://flagcdn.com https://tile.openstreetmap.org; font-src 'self' data:; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <title>IPLens v1.2.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMxNkEzNkEiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMTMgMzJoMzhNMzIgMTNjNyA3IDcgMzEgMCAzOE0zMiAxM2MtNyA3LTcgMzEgMCAzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjQzIiBjeT0iMjEiIHI9IjUiIGZpbGw9IiNFREY3RjEiLz4KPC9zdmc+Cg==">
   <!--
@@ -851,6 +851,18 @@ h1 {
 .about-divider { height: 1px; margin: 12px 0 0; border: 0; background: rgba(22, 163, 106, 0.18); }
 .side-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
 .side-actions button { flex: 1 1 150px; }
+.side-actions .button-compact {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 5px 9px;
+  border-color: var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  box-shadow: 0 5px 14px rgba(18, 80, 55, 0.08);
+  color: var(--primary-hover);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
 .lang-buttons { display: flex; gap: 10px; }
 .button-secondary.lang-pick {
   display: inline-flex;
@@ -904,7 +916,31 @@ input[type="text"]:focus, textarea:focus { border-color: var(--primary); box-sha
   transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 .button-primary { background: var(--primary-soft); }
-.button-danger { border-color: rgba(230, 0, 0, 0.42); color: #b42318; box-shadow: none; }
+#lookupButton {
+  border-color: var(--primary);
+  background: #fff;
+  color: var(--primary);
+  box-shadow: none;
+}
+#lookupButton:disabled {
+  border-color: rgba(22, 163, 106, 0.35);
+  background: #fff;
+  color: rgba(22, 163, 106, 0.45);
+  opacity: 0.43;
+  box-shadow: none;
+}
+.button-danger {
+  border-color: var(--danger);
+  background: #fff;
+  color: var(--danger);
+  box-shadow: none;
+}
+.button-danger:disabled {
+  border-color: rgba(230, 0, 0, 0.30);
+  background: #fff;
+  color: rgba(230, 0, 0, 0.45);
+  opacity: 0.43;
+}
 .button-row button { border-color: var(--border); }
 button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transform: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -914,8 +950,26 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
     background: var(--primary-soft);
     box-shadow: 0 8px 18px rgba(18, 80, 55, 0.12);
   }
-  .button-danger:hover:not(:disabled) { transform: translateY(-1px); background: var(--danger-soft); }
+  #lookupButton:hover:not(:disabled) {
+    transform: none;
+    border-color: var(--primary);
+    background: rgba(22, 163, 106, 0.08);
+    box-shadow: none;
+  }
+  .button-danger:hover:not(:disabled) {
+    transform: none;
+    background: rgba(230, 0, 0, 0.07);
+    box-shadow: none;
+  }
   .sidebar-icon:hover { transform: translateY(-1px); }
+}
+#lookupButton:active:not(:disabled) {
+  transform: none;
+  background: rgba(22, 163, 106, 0.14);
+}
+.button-danger:active:not(:disabled) {
+  transform: none;
+  background: rgba(230, 0, 0, 0.12);
 }
 
 .loader {
@@ -1084,8 +1138,7 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
         <label class="side-toggle"><input type="checkbox" id="settingFlags" checked><span id="settingFlagsLabel"></span></label>
         <p class="side-note" id="settingsNote"></p>
         <div class="side-actions">
-          <button class="button-secondary" id="showUpdateButton" type="button"></button>
-          <button class="button-secondary" id="resetSettingsButton" type="button"></button>
+          <button class="button-primary button-compact" id="showUpdateButton" type="button"></button>
         </div>
       </section>
 
@@ -1208,7 +1261,6 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
       settingFlagsLabel: "Länderflaggen über flagcdn.com laden",
       settingsNote: "Optionale externe Abfragen lassen sich einzeln deaktivieren. Änderungen an Adressauflösung und RIPEstat gelten für die nächste Abfrage.",
       showUpdateButton: "Update-Hinweis anzeigen",
-      resetSettingsButton: "Einstellungen zurücksetzen",
       aboutTitle: "Über dieses Tool",
       aboutText: "Clientseitiges Werkzeug für IP-, Standort-, ASN- und Routinginformationen. Der eigene Code steht unter der MIT-Lizenz.",
       aboutVersion: "Quelloffen",
@@ -1246,7 +1298,6 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
       statusLoadError: "Fehler beim Laden der Daten:",
       statusSuccess: "Die Abfrage wurde abgeschlossen.",
       statusReset: "Eingabe und Ergebnisse wurden zurückgesetzt.",
-      statusSettingsReset: "Die Einstellungen wurden auf die Standardwerte zurückgesetzt.",
       invalidJson: "Ein externer Dienst hat keine gültige JSON-Antwort geliefert.",
       requestTimeout: "Zeitüberschreitung bei der API-Abfrage.",
       responseTooLarge: "Die Antwort eines externen Dienstes ist unerwartet groß.",
@@ -1334,7 +1385,6 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
       settingFlagsLabel: "Load country flags from flagcdn.com",
       settingsNote: "Optional external requests can be disabled individually. Changes to reverse geocoding and RIPEstat apply to the next lookup.",
       showUpdateButton: "Show update notice",
-      resetSettingsButton: "Reset settings",
       aboutTitle: "About this tool",
       aboutText: "Client-side tool for IP, location, ASN, and routing information. The original code is released under the MIT license.",
       aboutVersion: "Source-available",
@@ -1372,7 +1422,6 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
       statusLoadError: "Error loading data:",
       statusSuccess: "The lookup has completed.",
       statusReset: "Input and results have been reset.",
-      statusSettingsReset: "Settings have been restored to their defaults.",
       invalidJson: "An external service did not return a valid JSON response.",
       requestTimeout: "The API request timed out.",
       responseTooLarge: "The response from an external service is unexpectedly large.",
@@ -2345,7 +2394,6 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
     setText("settingFlagsLabel", t.settingFlagsLabel);
     setText("settingsNote", t.settingsNote);
     setText("showUpdateButton", t.showUpdateButton);
-    setText("resetSettingsButton", t.resetSettingsButton);
     setText("aboutTitle", t.aboutTitle);
     setText("aboutText", t.aboutText);
     document.getElementById("aboutVersion").innerHTML = '<span class="version">' + APP_VERSION + "</span> · " + t.aboutVersion;
@@ -2478,14 +2526,6 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
       });
     }
 
-    document.getElementById("resetSettingsButton").addEventListener("click", () => {
-      settings = { ...DEFAULT_SETTINGS };
-      saveSettings();
-      syncSettingsInputs();
-      if (lastResult) renderResult(lastResult);
-      else if (!settings.map) destroyMap();
-      showStatus(getT().statusSettingsReset, "success");
-    });
     document.getElementById("showUpdateButton").addEventListener("click", () => showUpdateNotice(true));
   }
 

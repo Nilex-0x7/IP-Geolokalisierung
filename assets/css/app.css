@@ -146,6 +146,18 @@ h1 {
 .about-divider { height: 1px; margin: 12px 0 0; border: 0; background: rgba(22, 163, 106, 0.18); }
 .side-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
 .side-actions button { flex: 1 1 150px; }
+.side-actions .button-compact {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 5px 9px;
+  border-color: var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  box-shadow: 0 5px 14px rgba(18, 80, 55, 0.08);
+  color: var(--primary-hover);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
 .lang-buttons { display: flex; gap: 10px; }
 .button-secondary.lang-pick {
   display: inline-flex;
@@ -199,7 +211,31 @@ input[type="text"]:focus, textarea:focus { border-color: var(--primary); box-sha
   transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 .button-primary { background: var(--primary-soft); }
-.button-danger { border-color: rgba(230, 0, 0, 0.42); color: #b42318; box-shadow: none; }
+#lookupButton {
+  border-color: var(--primary);
+  background: #fff;
+  color: var(--primary);
+  box-shadow: none;
+}
+#lookupButton:disabled {
+  border-color: rgba(22, 163, 106, 0.35);
+  background: #fff;
+  color: rgba(22, 163, 106, 0.45);
+  opacity: 0.43;
+  box-shadow: none;
+}
+.button-danger {
+  border-color: var(--danger);
+  background: #fff;
+  color: var(--danger);
+  box-shadow: none;
+}
+.button-danger:disabled {
+  border-color: rgba(230, 0, 0, 0.30);
+  background: #fff;
+  color: rgba(230, 0, 0, 0.45);
+  opacity: 0.43;
+}
 .button-row button { border-color: var(--border); }
 button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transform: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -209,8 +245,26 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
     background: var(--primary-soft);
     box-shadow: 0 8px 18px rgba(18, 80, 55, 0.12);
   }
-  .button-danger:hover:not(:disabled) { transform: translateY(-1px); background: var(--danger-soft); }
+  #lookupButton:hover:not(:disabled) {
+    transform: none;
+    border-color: var(--primary);
+    background: rgba(22, 163, 106, 0.08);
+    box-shadow: none;
+  }
+  .button-danger:hover:not(:disabled) {
+    transform: none;
+    background: rgba(230, 0, 0, 0.07);
+    box-shadow: none;
+  }
   .sidebar-icon:hover { transform: translateY(-1px); }
+}
+#lookupButton:active:not(:disabled) {
+  transform: none;
+  background: rgba(22, 163, 106, 0.14);
+}
+.button-danger:active:not(:disabled) {
+  transform: none;
+  background: rgba(230, 0, 0, 0.12);
 }
 
 .loader {

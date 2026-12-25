@@ -34,7 +34,6 @@
       settingFlagsLabel: "Länderflaggen über flagcdn.com laden",
       settingsNote: "Optionale externe Abfragen lassen sich einzeln deaktivieren. Änderungen an Adressauflösung und RIPEstat gelten für die nächste Abfrage.",
       showUpdateButton: "Update-Hinweis anzeigen",
-      resetSettingsButton: "Einstellungen zurücksetzen",
       aboutTitle: "Über dieses Tool",
       aboutText: "Clientseitiges Werkzeug für IP-, Standort-, ASN- und Routinginformationen. Der eigene Code steht unter der MIT-Lizenz.",
       aboutVersion: "Quelloffen",
@@ -72,7 +71,6 @@
       statusLoadError: "Fehler beim Laden der Daten:",
       statusSuccess: "Die Abfrage wurde abgeschlossen.",
       statusReset: "Eingabe und Ergebnisse wurden zurückgesetzt.",
-      statusSettingsReset: "Die Einstellungen wurden auf die Standardwerte zurückgesetzt.",
       invalidJson: "Ein externer Dienst hat keine gültige JSON-Antwort geliefert.",
       requestTimeout: "Zeitüberschreitung bei der API-Abfrage.",
       responseTooLarge: "Die Antwort eines externen Dienstes ist unerwartet groß.",
@@ -160,7 +158,6 @@
       settingFlagsLabel: "Load country flags from flagcdn.com",
       settingsNote: "Optional external requests can be disabled individually. Changes to reverse geocoding and RIPEstat apply to the next lookup.",
       showUpdateButton: "Show update notice",
-      resetSettingsButton: "Reset settings",
       aboutTitle: "About this tool",
       aboutText: "Client-side tool for IP, location, ASN, and routing information. The original code is released under the MIT license.",
       aboutVersion: "Source-available",
@@ -198,7 +195,6 @@
       statusLoadError: "Error loading data:",
       statusSuccess: "The lookup has completed.",
       statusReset: "Input and results have been reset.",
-      statusSettingsReset: "Settings have been restored to their defaults.",
       invalidJson: "An external service did not return a valid JSON response.",
       requestTimeout: "The API request timed out.",
       responseTooLarge: "The response from an external service is unexpectedly large.",
@@ -1171,7 +1167,6 @@
     setText("settingFlagsLabel", t.settingFlagsLabel);
     setText("settingsNote", t.settingsNote);
     setText("showUpdateButton", t.showUpdateButton);
-    setText("resetSettingsButton", t.resetSettingsButton);
     setText("aboutTitle", t.aboutTitle);
     setText("aboutText", t.aboutText);
     document.getElementById("aboutVersion").innerHTML = '<span class="version">' + APP_VERSION + "</span> · " + t.aboutVersion;
@@ -1304,14 +1299,6 @@
       });
     }
 
-    document.getElementById("resetSettingsButton").addEventListener("click", () => {
-      settings = { ...DEFAULT_SETTINGS };
-      saveSettings();
-      syncSettingsInputs();
-      if (lastResult) renderResult(lastResult);
-      else if (!settings.map) destroyMap();
-      showStatus(getT().statusSettingsReset, "success");
-    });
     document.getElementById("showUpdateButton").addEventListener("click", () => showUpdateNotice(true));
   }
 
