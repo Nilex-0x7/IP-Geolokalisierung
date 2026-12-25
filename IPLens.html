@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#16A36A">
   <meta name="description" content="IPLens für IPv4 und IPv6 mit Standort-, ASN-, Routing- und Sicherheitsinformationen.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' 'sha256-3lpCJHi1F9wPG9wWBo8GM2vAeXrXsA2SQ2S2o/Py+m8=' 'sha256-Thq+Q5UcbyW1r2YWobLbKal+vBEA5CkVLyyvfr18IEc=' 'sha256-mIA81tFgwCZiLZTcYSV/kH/cZ/RiJ9LdTjS0+4wSAxM='; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.ipapi.is https://ipapi.co https://stat.ripe.net https://nominatim.openstreetmap.org; img-src 'self' data: blob: https://flagcdn.com https://tile.openstreetmap.org; font-src 'self' data:; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' 'sha256-3lpCJHi1F9wPG9wWBo8GM2vAeXrXsA2SQ2S2o/Py+m8=' 'sha256-Thq+Q5UcbyW1r2YWobLbKal+vBEA5CkVLyyvfr18IEc=' 'sha256-wkH4MdHDciXLiQ41Vj9OtrEnKr5WQMsHmPahV45MrUY='; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.ipapi.is https://ipapi.co https://stat.ripe.net https://nominatim.openstreetmap.org; img-src 'self' data: blob: https://flagcdn.com https://tile.openstreetmap.org; font-src 'self' data:; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <title>IPLens v1.2.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMxNkEzNkEiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMTMgMzJoMzhNMzIgMTNjNyA3IDcgMzEgMCAzOE0zMiAxM2MtNyA3LTcgMzEgMCAzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjQzIiBjeT0iMjEiIHI9IjUiIGZpbGw9IiNFREY3RjEiLz4KPC9zdmc+Cg==">
   <!--
@@ -1168,14 +1168,14 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
         <p id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></p>
       </section>
 
-      <section class="panel result-panel" id="resultPanel" aria-labelledby="resultTitle" hidden>
-        <h2 id="resultTitle">Ergebnis</h2>
-        <div id="result" class="result-box"></div>
-      </section>
-
       <section class="panel result-panel" id="mapPanel" aria-labelledby="mapTitle" hidden>
         <h2 id="mapTitle">Karte</h2>
         <div id="map" role="region" aria-label="Karte"></div>
+      </section>
+
+      <section class="panel result-panel" id="resultPanel" aria-labelledby="resultTitle" hidden>
+        <h2 id="resultTitle">Ergebnis</h2>
+        <div id="result" class="result-box"></div>
       </section>
 
       <section class="panel result-panel" id="exportPanel" aria-labelledby="exportTitle" hidden>
@@ -2229,6 +2229,11 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
     resultBox.innerHTML = `
       <div class="result-groups">
         <section class="result-group">
+          <h3 class="result-group-title">${sanitize(t.groupSecurity)}</h3>
+          ${badgesHtml}
+          ${buildDetectionStatusHtml(data, t)}
+        </section>
+        <section class="result-group">
           <h3 class="result-group-title">${sanitize(t.groupLocation)}</h3>
           <div class="result-list">
             <div class="result-item"><span class="result-label">${sanitize(t.resultLabelIp)} (${sanitize(model.version)})</span><span class="result-value">${sanitize(data.ip || model.input)}</span></div>
@@ -2241,11 +2246,6 @@ button:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transfor
             <div class="result-item"><span class="result-label">${sanitize(t.resultLabelLatitude)}</span><span class="result-value">${sanitize(latDMS)}</span></div>
             <div class="result-item"><span class="result-label">${sanitize(t.resultLabelLongitude)}</span><span class="result-value">${sanitize(lonDMS)}</span></div>
           </div>
-        </section>
-        <section class="result-group">
-          <h3 class="result-group-title">${sanitize(t.groupSecurity)}</h3>
-          ${badgesHtml}
-          ${buildDetectionStatusHtml(data, t)}
         </section>
         <section class="result-group">
           <h3 class="result-group-title">${sanitize(t.groupNetwork)}</h3>

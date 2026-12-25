@@ -1002,6 +1002,11 @@
     resultBox.innerHTML = `
       <div class="result-groups">
         <section class="result-group">
+          <h3 class="result-group-title">${sanitize(t.groupSecurity)}</h3>
+          ${badgesHtml}
+          ${buildDetectionStatusHtml(data, t)}
+        </section>
+        <section class="result-group">
           <h3 class="result-group-title">${sanitize(t.groupLocation)}</h3>
           <div class="result-list">
             <div class="result-item"><span class="result-label">${sanitize(t.resultLabelIp)} (${sanitize(model.version)})</span><span class="result-value">${sanitize(data.ip || model.input)}</span></div>
@@ -1014,11 +1019,6 @@
             <div class="result-item"><span class="result-label">${sanitize(t.resultLabelLatitude)}</span><span class="result-value">${sanitize(latDMS)}</span></div>
             <div class="result-item"><span class="result-label">${sanitize(t.resultLabelLongitude)}</span><span class="result-value">${sanitize(lonDMS)}</span></div>
           </div>
-        </section>
-        <section class="result-group">
-          <h3 class="result-group-title">${sanitize(t.groupSecurity)}</h3>
-          ${badgesHtml}
-          ${buildDetectionStatusHtml(data, t)}
         </section>
         <section class="result-group">
           <h3 class="result-group-title">${sanitize(t.groupNetwork)}</h3>

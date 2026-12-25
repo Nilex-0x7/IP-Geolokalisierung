@@ -64,6 +64,24 @@ test("Abfragen und Zurücksetzen entsprechen den KRYPTGEN-Schaltflächen", () =>
   assert.match(html, /\.button-danger:active:not\(:disabled\) \{\s*transform: none;\s*background: rgba\(230, 0, 0, 0\.12\);\s*\}/);
 });
 
+test("Karte und Ergebnisgruppen verwenden die gewünschte Reihenfolge", () => {
+  const mapPosition = html.indexOf('<section class="panel result-panel" id="mapPanel"');
+  const resultPosition = html.indexOf('<section class="panel result-panel" id="resultPanel"');
+  assert.ok(mapPosition >= 0 && resultPosition >= 0, "Karten- oder Ergebnisbereich fehlt");
+  assert.ok(mapPosition < resultPosition, "Die Karte muss vor dem Ergebnis stehen");
+
+  const renderStart = html.indexOf('const resultBox = document.getElementById("result");');
+  assert.ok(renderStart >= 0, "Ergebnis-Rendering fehlt");
+  const renderEnd = html.indexOf("const exportSection =", renderStart);
+  assert.ok(renderEnd > renderStart, "Ende des Ergebnis-Renderings fehlt");
+  const render = html.slice(renderStart, renderEnd);
+  const groups = Array.from(
+    render.matchAll(/sanitize\(t\.(groupSecurity|groupLocation|groupNetwork|groupRouting|groupSource)\)/g),
+    match => match[1]
+  );
+  assert.deepEqual(groups, ["groupSecurity", "groupLocation", "groupNetwork", "groupRouting", "groupSource"]);
+});
+
 test("Alle Inline-Skripte sind durch die CSP-Hashes abgedeckt", () => {
   const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), match => match[1]);
   assert.equal(scripts.length, 4);
